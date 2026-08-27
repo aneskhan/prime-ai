@@ -9,15 +9,46 @@ export interface PoseGuideProps {
 }
 
 /**
- * Framing outline drawn over the camera preview.
+ * Framing overlay drawn over the camera preview: a dashed human-body outline
+ * in the A-pose the analysis needs — arms held clear of the torso. The user
+ * lines their body up inside the outline.
  *
- * It shows the A-pose the analysis needs — arms held clear of the torso — with
- * a marked centre line and floor line. Live skeleton tracking would need a
- * frame-processor pipeline; a static target is both cheaper and, for a
- * self-timer-style capture where the user is metres from the phone, easier to
- * line up against.
+ * Live tracking would need a frame-processor pipeline; a static target is
+ * cheaper and, for a self-timer capture metres away, easier to line up with.
  */
-export function PoseGuide({ color, fill = 0.72 }: PoseGuideProps) {
+
+// Single closed contour in the 120×300 figure viewBox, mirrored around x = 60.
+const BODY_OUTLINE =
+  'M 48 52 ' +
+  'C 38 54 28 56 24 62 ' + // neck → broad left shoulder
+  'L 12 118 ' + // upper arm, held away from the torso
+  'L 8 158 ' + // forearm
+  'Q 7 168 13 169 Q 18 168 19 160 ' + // hand
+  'L 24 120 ' + // inner forearm
+  'Q 26 96 34 80 ' + // inner upper arm → armpit
+  'Q 38 108 38 138 ' + // torso side → waist
+  'Q 36 158 32 176 ' + // waist → hip
+  'Q 28 210 31 240 ' + // thigh
+  'L 34 282 ' + // shin
+  'Q 34 290 42 290 Q 50 290 50 282 ' + // foot
+  'L 53 240 ' +
+  'Q 56 210 57 194 ' + // inner leg → crotch
+  'L 63 194 ' +
+  'Q 64 210 67 240 ' +
+  'L 70 282 ' +
+  'Q 70 290 78 290 Q 86 290 86 282 ' + // right foot
+  'L 89 240 ' +
+  'Q 92 210 88 176 ' +
+  'Q 84 158 82 138 ' +
+  'Q 82 108 86 80 ' +
+  'Q 94 96 96 120 ' +
+  'L 101 160 ' +
+  'Q 102 168 107 169 Q 113 168 112 158 ' + // right hand
+  'L 108 118 ' +
+  'C 92 56 82 54 72 52 ' + // right shoulder → neck
+  'Q 60 47 48 52 Z';
+
+export function PoseGuide({ color, fill = 0.62 }: PoseGuideProps) {
   const { width, height } = useWindowDimensions();
 
   const guideHeight = height * fill;
@@ -26,36 +57,33 @@ export function PoseGuide({ color, fill = 0.72 }: PoseGuideProps) {
   const finalHeight = (usableWidth * 300) / 120;
 
   return (
-    <Svg width={usableWidth} height={finalHeight} viewBox="0 0 120 300" opacity={0.85}>
-      <Circle cx={60} cy={30} r={16} stroke={color} strokeWidth={2} fill="none" strokeDasharray="5 4" />
+    <Svg width={usableWidth} height={finalHeight} viewBox="0 0 120 300" opacity={0.9}>
+      {/* Centre line and floor line for framing. */}
+      <Line x1={60} y1={12} x2={60} y2={292} stroke={color} strokeWidth={1} opacity={0.3} />
+      <Line x1={24} y1={292} x2={96} y2={292} stroke={color} strokeWidth={2} opacity={0.6} />
 
-      {/* Torso and legs */}
-      <Path
-        d={
-          'M 34 60 C 32 64 32 67 33 71 L 39 108 L 44 140 L 39 174 L 42 240 L 45 292 ' +
-          'M 86 60 C 88 64 88 67 87 71 L 81 108 L 76 140 L 81 174 L 78 240 L 75 292'
-        }
+      {/* Head. */}
+      <Circle
+        cx={60}
+        cy={28}
+        r={15}
         stroke={color}
-        strokeWidth={2}
+        strokeWidth={1.8}
         fill="none"
-        strokeLinecap="round"
-        strokeDasharray="6 5"
+        strokeDasharray="5 4"
       />
 
-      {/* Arms, held away from the body */}
+      {/* Body outline the user stands into. */}
       <Path
-        d="M 34 66 L 24 120 L 22 170 M 86 66 L 96 120 L 98 170"
+        d={BODY_OUTLINE}
         stroke={color}
-        strokeWidth={2}
-        fill="none"
+        strokeWidth={1.8}
+        fill={color}
+        fillOpacity={0.07}
         strokeLinecap="round"
-        strokeDasharray="6 5"
+        strokeLinejoin="round"
+        strokeDasharray="5 4"
       />
-
-      {/* Shoulder rule and centre line */}
-      <Line x1={30} y1={62} x2={90} y2={62} stroke={color} strokeWidth={1.5} opacity={0.7} />
-      <Line x1={60} y1={16} x2={60} y2={292} stroke={color} strokeWidth={1} opacity={0.35} />
-      <Line x1={26} y1={292} x2={94} y2={292} stroke={color} strokeWidth={2} opacity={0.7} />
     </Svg>
   );
 }

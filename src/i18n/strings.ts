@@ -182,6 +182,8 @@ export const ru = {
       `В бесплатной версии доступно ${limit} сканов в месяц. Premium снимает ограничение.`,
     notConfigured:
       'Покупки ещё не подключены к магазину. Подписка активируется локально для проверки интерфейса.',
+    storeNotReady:
+      'Подписка ещё не опубликована в Google Play. Оплата станет доступна после настройки магазина.',
     activeUntil: (date: string) => `Активна до ${date}`,
   },
 
@@ -462,6 +464,8 @@ export const en: Strings = {
       `The free plan includes ${limit} scans per month. Premium removes the cap.`,
     notConfigured:
       'Store purchases are not wired up yet. The subscription is toggled locally so the UI can be reviewed.',
+    storeNotReady:
+      'The subscription is not live in Google Play yet. Purchases will be available once the store is set up.',
     activeUntil: (date: string) => `Active until ${date}`,
   },
 
@@ -728,6 +732,8 @@ export const kk: Strings = {
       `Тегін нұсқада айына ${limit} скан қолжетімді. Premium шектеуді алып тастайды.`,
     notConfigured:
       'Сатып алулар дүкенге әлі қосылмаған. Жазылым интерфейсті тексеру үшін жергілікті түрде қосылады.',
+    storeNotReady:
+      'Жазылым Google Play-де әлі жарияланбаған. Төлем дүкен бапталғаннан кейін қолжетімді болады.',
     activeUntil: (date: string) => `${date} дейін белсенді`,
   },
 

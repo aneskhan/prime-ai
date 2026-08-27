@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,15 +18,23 @@ export function PaywallScreen() {
   const { t, tag } = useI18n();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { isPremium, expiresAt, purchase, restore, storeConfigured } = usePremium();
+  const { isPremium, expiresAt, purchase, restore, storeConfigured, priceString } = usePremium();
 
   const [busy, setBusy] = useState(false);
 
-  const run = async (action: () => Promise<void>) => {
+  // Leaves the paywall only when the entitlement actually became active; a
+  // dismissed payment sheet keeps the user here, a store error is surfaced.
+  const run = async (action: () => Promise<boolean>) => {
     setBusy(true);
     try {
-      await action();
-      if (navigation.canGoBack()) navigation.goBack();
+      const unlocked = await action();
+      if (unlocked && navigation.canGoBack()) navigation.goBack();
+    } catch (error) {
+      const message =
+        (error as Error).message === 'storeNotReady'
+          ? t.premium.storeNotReady
+          : t.errors.unknown;
+      Alert.alert(t.premium.title, message, [{ text: t.common.close }]);
     } finally {
       setBusy(false);
     }
@@ -108,7 +116,7 @@ export function PaywallScreen() {
         {!isPremium ? (
           <>
             <Button
-              label={t.premium.cta}
+              label={priceString ? `${t.premium.cta} · ${priceString}` : t.premium.cta}
               onPress={() => void run(purchase)}
               loading={busy}
               style={{ marginTop: theme.spacing.xl }}
